@@ -13,6 +13,7 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Completed
 
 - 01 Design System: shadcn/ui (`base-nova`, Base UI), Button, Card, Dialog, Input, Tabs, Textarea, ScrollArea, `lucide-react`, `lib/utils.ts`, dark theme in `app/globals.css`.
+- 02 Editor Chrome: `EditorNavbar`, floating `ProjectSidebar` and the `EditorDialog` pattern in `components/editor/`. Mounted by `app/editor/layout.tsx` at `/editor`.
 
 ## In Progress
 
@@ -35,3 +36,4 @@ Update this file whenever the current phase, active feature, or implementation s
 ## Session Notes
 
 - Generated `components/ui/*` files are unmodified. Apply the radius scale from `ui-context.md` through `className` in app-level components.
+- Build editor dialogs on `components/editor/editor-dialog.tsx`. `EditorShell` owns the sidebar open state; pages under `/editor` render inside it.
