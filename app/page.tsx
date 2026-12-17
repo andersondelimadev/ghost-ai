@@ -1,5 +1,16 @@
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+
+async function HomeRedirect(): Promise<never> {
+  const { isAuthenticated } = await auth();
+  redirect(isAuthenticated ? "/editor" : "/sign-in");
+}
+
 export default function Home() {
   return (
-    <div className="flex flex-1 items-center justify-center">Ghost AI</div>
+    <Suspense>
+      <HomeRedirect />
+    </Suspense>
   );
 }
