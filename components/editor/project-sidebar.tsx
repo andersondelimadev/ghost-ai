@@ -20,6 +20,8 @@ interface ProjectSidebarProps {
   onClose: () => void;
   ownedProjects: Project[];
   sharedProjects: Project[];
+  /** Highlighted in the lists. */
+  activeProjectId?: string;
   onCreate: () => void;
   onRename: (project: Project) => void;
   onDelete: (project: Project) => void;
@@ -30,6 +32,7 @@ export function ProjectSidebar({
   onClose,
   ownedProjects,
   sharedProjects,
+  activeProjectId,
   onCreate,
   onRename,
   onDelete,
@@ -77,6 +80,7 @@ export function ProjectSidebar({
             <ScrollArea className="h-full">
               <ProjectList
                 projects={ownedProjects}
+              activeProjectId={activeProjectId}
                 emptyIcon={FolderOpen}
                 emptyMessage="No projects yet"
                 onRename={onRename}
@@ -88,6 +92,7 @@ export function ProjectSidebar({
             <ScrollArea className="h-full">
               <ProjectList
                 projects={sharedProjects}
+              activeProjectId={activeProjectId}
                 emptyIcon={Users}
                 emptyMessage="No shared projects yet"
               />
@@ -110,6 +115,7 @@ interface ProjectListProps {
   projects: Project[];
   emptyIcon: LucideIcon;
   emptyMessage: string;
+  activeProjectId?: string;
   /** Rename and delete actions are shown only when both handlers are given. */
   onRename?: (project: Project) => void;
   onDelete?: (project: Project) => void;
@@ -119,6 +125,7 @@ function ProjectList({
   projects,
   emptyIcon,
   emptyMessage,
+  activeProjectId,
   onRename,
   onDelete,
 }: ProjectListProps) {
@@ -131,11 +138,15 @@ function ProjectList({
       {projects.map((project) => (
         <li
           key={project.id}
-          className="group flex items-center gap-1 rounded-xl py-1 pr-1 pl-3 hover:bg-subtle focus-within:bg-subtle"
+          className={cn(
+            "group flex items-center gap-1 rounded-xl py-1 pr-1 pl-3 hover:bg-subtle focus-within:bg-subtle",
+            project.id === activeProjectId && "bg-accent-dim"
+          )}
         >
           <Link
             href={`/editor/${project.id}`}
-            className="min-w-0 flex-1 truncate rounded-lg py-1 text-sm text-copy-secondary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            aria-current={project.id === activeProjectId ? "page" : undefined}
+            className="min-w-0 flex-1 truncate rounded-lg py-1 text-sm text-copy-secondary outline-none aria-[current=page]:text-brand focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {project.name}
           </Link>
