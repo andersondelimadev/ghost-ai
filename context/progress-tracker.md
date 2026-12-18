@@ -19,6 +19,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - 05 Prisma: `prisma/models/project.prisma` (`Project`, `ProjectCollaborator`, `ProjectStatus`), cached client in `lib/prisma.ts` (Accelerate for `prisma+postgres://`, otherwise `@prisma/adapter-pg`), migration `init` applied. `npm run build` passes.
 - 06 Project APIs: `GET/POST /api/projects` and `PATCH/DELETE /api/projects/[projectId]`, helpers in `lib/project-api.ts`. Owner checks return 403, missing projects 404, unauthenticated 401. Verified against the dev server and database; UI not wired.
 - 07 Wire Editor Home: `app/editor/layout.tsx` fetches owned and shared projects server-side (`lib/project-data.ts`) behind Suspense; `hooks/use-project-actions.ts` calls the API and refreshes or navigates; `/editor/[projectId]` is a placeholder workspace. Project ID = room ID = slug + short suffix, sent as `id` to `POST /api/projects`. Mock data removed. Verified in the browser. Security review applied: only verified Clerk emails grant shared access, `name` capped at 100 chars, JSON-only bodies, owner-scoped update/delete, random room-ID suffix from `crypto.getRandomValues`.
+- 08 Editor Workspace Shell: `/editor/[roomId]` (server component) checks identity and access via `lib/project-access.ts` and shows `AccessDenied` for missing or unauthorized projects. `EditorShell` shows the project name, an inert Share button and an AI sidebar toggle inside a workspace, highlights the current room in `ProjectSidebar` and renders `AiSidebar` and `WorkspaceCanvas` placeholders. Shared access now uses the verified primary email only. Verified in the browser.
+- 09 Share Dialog: `GET/POST /api/projects/[projectId]/collaborators` and `DELETE .../collaborators/[collaboratorId]` (invite and remove are owner-only, list is owner or collaborator), Clerk name/avatar enrichment in `lib/collaborators.ts` (verified emails only, email-only fallback), `useCollaborators` hook and `ShareDialog` opened from the navbar Share button, with a `Copied!` link button. No local user table. Verified in the browser as owner and as collaborator. CodeRabbit review fixes: invites run in a serializable transaction (owner check, exact 50 cap, duplicates as 409, retries on `TransactionWriteConflict`), the roster is read in one snapshot with its authorization, removal is bound to the owner in the same statement, `readJson` compares the exact media type, and `useCollaborators` refetches after each mutation so a stale load cannot overwrite it.
 
 ## In Progress
 
@@ -43,6 +45,9 @@ Update this file whenever the current phase, active feature, or implementation s
 - Auth pages follow a reference screenshot (icon feature list, copyright footer, full-width social buttons, Clerk's default button gradient), which replaces the text-only list and no-gradient rules in `03-auth.md`.
 
 ## Session Notes
+
+- With the `pg` driver adapter, serialization conflicts arrive as `DriverAdapterError` (`TransactionWriteConflict`), not Prisma code `P2034`; check both. `relationLoadStrategy` no longer exists in Prisma 7.
+- CodeRabbit does not review automatically on repos under 10 stars: comment `@coderabbitai review` on the PR.
 
 - `cacheComponents` is on: anything reading Clerk auth or other runtime data must sit under a `<Suspense>` boundary or `next build` fails with a prerender error. `app/editor/layout.tsx` wraps the shell for that reason. Run `npx next typegen` if `PageProps`/`RouteContext` types are missing.
 

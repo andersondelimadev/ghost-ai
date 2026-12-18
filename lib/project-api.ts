@@ -30,9 +30,8 @@ export async function readJson(request: Request): Promise<unknown> {
   const text = await request.text();
   if (!text) return undefined;
   // Rejecting other content types blocks cross-site "simple" requests (text/plain forms).
-  if (!request.headers.get("content-type")?.includes("application/json")) {
-    return null;
-  }
+  const mediaType = request.headers.get("content-type")?.split(";")[0];
+  if (mediaType?.trim().toLowerCase() !== "application/json") return null;
   try {
     return JSON.parse(text);
   } catch {
