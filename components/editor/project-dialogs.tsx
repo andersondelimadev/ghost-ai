@@ -3,10 +3,10 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EditorDialog } from "@/components/editor/editor-dialog";
-import type { ProjectDialogs } from "@/hooks/use-project-dialogs";
+import type { ProjectActions } from "@/hooks/use-project-actions";
 
 interface ProjectDialogsProps {
-  state: ProjectDialogs;
+  state: ProjectActions;
 }
 
 /** Create, rename and delete project dialogs, driven by `useProjectDialogs`. */
@@ -98,6 +98,7 @@ export function ProjectDialogs({ state }: ProjectDialogsProps) {
           id="project-name"
           autoFocus
           autoComplete="off"
+          maxLength={100}
           value={state.name}
           onChange={(event) => state.setName(event.target.value)}
           placeholder="My architecture"
@@ -106,9 +107,9 @@ export function ProjectDialogs({ state }: ProjectDialogsProps) {
         />
         {isCreate && (
           <p className="text-xs text-copy-muted">
-            Slug:{" "}
+            Room ID:{" "}
             <span className="font-mono text-copy-secondary">
-              {state.slug}
+              {state.roomId}
             </span>
           </p>
         )}
