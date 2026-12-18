@@ -6,16 +6,23 @@ import { EditorActionsProvider } from "@/components/editor/editor-context";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectDialogs } from "@/components/editor/project-dialogs";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
-import { useProjectDialogs } from "@/hooks/use-project-dialogs";
+import { useProjectActions } from "@/hooks/use-project-actions";
+import type { Project } from "@/types/project";
 
 interface EditorShellProps {
+  ownedProjects: Project[];
+  sharedProjects: Project[];
   children: ReactNode;
 }
 
 /** Editor chrome: owns the sidebar and project dialog state shared by its children. */
-export function EditorShell({ children }: EditorShellProps) {
+export function EditorShell({
+  ownedProjects,
+  sharedProjects,
+  children,
+}: EditorShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const projectDialogs = useProjectDialogs();
+  const projectDialogs = useProjectActions();
   const { openCreate } = projectDialogs;
   const actions = useMemo(() => ({ openCreateProject: openCreate }), [openCreate]);
 
@@ -32,7 +39,8 @@ export function EditorShell({ children }: EditorShellProps) {
         <ProjectSidebar
           isOpen={isSidebarOpen}
           onClose={() => setIsSidebarOpen(false)}
-          projects={projectDialogs.projects}
+          ownedProjects={ownedProjects}
+          sharedProjects={sharedProjects}
           onCreate={projectDialogs.openCreate}
           onRename={projectDialogs.openRename}
           onDelete={projectDialogs.openDelete}

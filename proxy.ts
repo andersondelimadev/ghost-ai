@@ -13,7 +13,10 @@ function isPublicPath(pathname: string) {
 }
 
 export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicPath(request.nextUrl.pathname)) {
+  // API routes check auth themselves: `auth.protect()` answers 404 to
+  // unauthenticated non-page requests, and handlers must return 401.
+  const isApi = request.nextUrl.pathname.startsWith("/api/");
+  if (!isApi && !isPublicPath(request.nextUrl.pathname)) {
     await auth.protect();
   }
 });

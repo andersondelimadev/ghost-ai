@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   FolderOpen,
   Pencil,
@@ -17,7 +18,8 @@ import type { Project } from "@/types/project";
 interface ProjectSidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  projects: Project[];
+  ownedProjects: Project[];
+  sharedProjects: Project[];
   onCreate: () => void;
   onRename: (project: Project) => void;
   onDelete: (project: Project) => void;
@@ -26,14 +28,12 @@ interface ProjectSidebarProps {
 export function ProjectSidebar({
   isOpen,
   onClose,
-  projects,
+  ownedProjects,
+  sharedProjects,
   onCreate,
   onRename,
   onDelete,
 }: ProjectSidebarProps) {
-  const ownedProjects = projects.filter((project) => project.isOwned);
-  const sharedProjects = projects.filter((project) => !project.isOwned);
-
   return (
     <>
       {/* Mobile only: tapping the scrim closes the sidebar. */}
@@ -133,9 +133,12 @@ function ProjectList({
           key={project.id}
           className="group flex items-center gap-1 rounded-xl py-1 pr-1 pl-3 hover:bg-subtle focus-within:bg-subtle"
         >
-          <span className="min-w-0 flex-1 truncate text-sm text-copy-secondary">
+          <Link
+            href={`/editor/${project.id}`}
+            className="min-w-0 flex-1 truncate rounded-lg py-1 text-sm text-copy-secondary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
             {project.name}
-          </span>
+          </Link>
           {project.isOwned && onRename && onDelete && (
             <div className="flex shrink-0 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
               <Button

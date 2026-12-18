@@ -17,6 +17,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - 03 Auth: `ClerkProvider` (dark theme on app CSS variables), sign-in and sign-up pages, `proxy.ts` protection, `/` redirects, `UserButton` in the editor navbar. Verified signed out; the signed-in flow still needs a manual check.
 - 04 Project Dialog: `/editor` home, create/rename/delete dialogs (`components/editor/project-dialogs.tsx`), `hooks/use-project-dialogs.ts`, sidebar rename/delete actions for owned projects only, mobile scrim. Mock data in `lib/mock-projects.ts`; no API or persistence. Verified in the browser except the mobile scrim. Review fixes: loading state always resets, slugs are unique (suffix `-2`, fallback `project`) and kept on rename, scrim starts below the navbar.
 - 05 Prisma: `prisma/models/project.prisma` (`Project`, `ProjectCollaborator`, `ProjectStatus`), cached client in `lib/prisma.ts` (Accelerate for `prisma+postgres://`, otherwise `@prisma/adapter-pg`), migration `init` applied. `npm run build` passes.
+- 06 Project APIs: `GET/POST /api/projects` and `PATCH/DELETE /api/projects/[projectId]`, helpers in `lib/project-api.ts`. Owner checks return 403, missing projects 404, unauthenticated 401. Verified against the dev server and database; UI not wired.
+- 07 Wire Editor Home: `app/editor/layout.tsx` fetches owned and shared projects server-side (`lib/project-data.ts`) behind Suspense; `hooks/use-project-actions.ts` calls the API and refreshes or navigates; `/editor/[projectId]` is a placeholder workspace. Project ID = room ID = slug + short suffix, sent as `id` to `POST /api/projects`. Mock data removed. Verified in the browser. Security review applied: only verified Clerk emails grant shared access, `name` capped at 100 chars, JSON-only bodies, owner-scoped update/delete, random room-ID suffix from `crypto.getRandomValues`.
 
 ## In Progress
 
@@ -41,6 +43,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - Auth pages follow a reference screenshot (icon feature list, copyright footer, full-width social buttons, Clerk's default button gradient), which replaces the text-only list and no-gradient rules in `03-auth.md`.
 
 ## Session Notes
+
+- `cacheComponents` is on: anything reading Clerk auth or other runtime data must sit under a `<Suspense>` boundary or `next build` fails with a prerender error. `app/editor/layout.tsx` wraps the shell for that reason. Run `npx next typegen` if `PageProps`/`RouteContext` types are missing.
+
+- `/api` is excluded from `auth.protect()` in `proxy.ts` (it answers 404 to unauthenticated API calls); every API handler must call `getUserId()` from `lib/project-api.ts` and return 401 itself.
 
 - Prisma is v7 with the `prisma7` CLI (`@prisma/prisma7`) and `prisma7.config.ts`; `npx prisma` pulls Prisma 8, which does not match the installed client. The schema is a folder (`schema: "prisma"`). Run `npx prisma7 generate` after install, since `app/generated/prisma` is gitignored. `migrate dev` does not generate the client.
 
