@@ -15,6 +15,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - 01 Design System: shadcn/ui (`base-nova`, Base UI), Button, Card, Dialog, Input, Tabs, Textarea, ScrollArea, `lucide-react`, `lib/utils.ts`, dark theme in `app/globals.css`.
 - 02 Editor Chrome: `EditorNavbar`, floating `ProjectSidebar` and the `EditorDialog` pattern in `components/editor/`. Mounted by `app/editor/layout.tsx` at `/editor`.
 - 03 Auth: `ClerkProvider` (dark theme on app CSS variables), sign-in and sign-up pages, `proxy.ts` protection, `/` redirects, `UserButton` in the editor navbar. Verified signed out; the signed-in flow still needs a manual check.
+- 04 Project Dialog: `/editor` home, create/rename/delete dialogs (`components/editor/project-dialogs.tsx`), `hooks/use-project-dialogs.ts`, sidebar rename/delete actions for owned projects only, mobile scrim. Mock data in `lib/mock-projects.ts`; no API or persistence. Verified in the browser except the mobile scrim. Review fixes: loading state always resets, slugs are unique (suffix `-2`, fallback `project`) and kept on rename, scrim starts below the navbar.
 
 ## In Progress
 
