@@ -52,7 +52,7 @@ export function ShareDialog({ projectId, open, onOpenChange }: ShareDialogProps)
       title="Share project"
       description={
         isOwner || isLoading
-          ? "Invite people by email. They can open this project once they sign in."
+          ? "Invite people with the primary email of their account. They can open this project once they sign in."
           : "Only the project owner can invite or remove people."
       }
       footer={
@@ -92,7 +92,9 @@ export function ShareDialog({ projectId, open, onOpenChange }: ShareDialogProps)
       )}
 
       <ul aria-label="Collaborators" className="flex max-h-60 flex-col gap-1 overflow-y-auto">
-        {isLoading && <li className="text-sm text-copy-muted">Loading...</li>}
+        {isLoading && collaborators.length === 0 && (
+          <li className="text-sm text-copy-muted">Loading...</li>
+        )}
         {!isLoading && collaborators.length === 0 && (
           <li className="text-sm text-copy-muted">No collaborators yet.</li>
         )}

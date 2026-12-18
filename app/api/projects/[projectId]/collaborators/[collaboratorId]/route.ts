@@ -17,9 +17,14 @@ export async function DELETE(
   if (role === "missing") return errorResponse("Project not found", 404);
   if (role !== "owner") return errorResponse("Forbidden", 403);
 
-  // Scoped by project so an ID from another project can never be removed here.
+  // The owner filter is part of the delete itself, so a project ID that was
+  // deleted and re-created by someone else can never be modified here.
   const { count } = await prisma.projectCollaborator.deleteMany({
-    where: { id: collaboratorId, projectId },
+    where: {
+      id: collaboratorId,
+      projectId,
+      project: { ownerId: identity.userId },
+    },
   });
   if (count === 0) return errorResponse("Collaborator not found", 404);
   return Response.json({ id: collaboratorId });

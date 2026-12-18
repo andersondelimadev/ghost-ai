@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Collaborator } from "@/types/collaborator";
 
@@ -21,11 +21,16 @@ export function useCollaborators(projectId: string, enabled: boolean) {
   const [isLoading, setIsLoading] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  // Bumped when a mutation starts and when it settles; a load that began before
+  // either must not overwrite the list, because a fresh reload follows.
+  const mutationVersion = useRef(0);
   const base = `/api/projects/${projectId}/collaborators`;
 
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
+    const version = mutationVersion.current;
 
     async function load() {
       setIsLoading(true);
@@ -35,6 +40,7 @@ export function useCollaborators(projectId: string, enabled: boolean) {
         if (!response.ok) throw new Error(await readError(response));
         const data: { isOwner: boolean; collaborators: Collaborator[] } =
           await response.json();
+        if (version !== mutationVersion.current) return;
         setIsOwner(data.isOwner);
         setCollaborators(data.collaborators);
       } catch (caught) {
@@ -47,51 +53,52 @@ export function useCollaborators(projectId: string, enabled: boolean) {
 
     void load();
     return () => controller.abort();
-  }, [base, enabled]);
+  }, [base, enabled, reloadKey]);
 
-  const invite = useCallback(
-    async (email: string) => {
+  const mutate = useCallback(
+    async (run: () => Promise<boolean>) => {
+      mutationVersion.current += 1;
       setIsBusy(true);
       setError(null);
       try {
+        return await run();
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : GENERIC_ERROR);
+        return false;
+      } finally {
+        mutationVersion.current += 1;
+        setIsBusy(false);
+        // The server is the source of truth once a change has settled.
+        setReloadKey((key) => key + 1);
+      }
+    },
+    []
+  );
+
+  const invite = useCallback(
+    (email: string) =>
+      mutate(async () => {
         const response = await fetch(base, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ email }),
         });
         if (!response.ok) throw new Error(await readError(response));
-        const data: { collaborator: Collaborator } = await response.json();
-        setCollaborators((current) => [...current, data.collaborator]);
         return true;
-      } catch (caught) {
-        setError(caught instanceof Error ? caught.message : GENERIC_ERROR);
-        return false;
-      } finally {
-        setIsBusy(false);
-      }
-    },
-    [base]
+      }),
+    [base, mutate]
   );
 
   const remove = useCallback(
-    async (collaboratorId: string) => {
-      setIsBusy(true);
-      setError(null);
-      try {
+    (collaboratorId: string) =>
+      mutate(async () => {
         const response = await fetch(`${base}/${collaboratorId}`, {
           method: "DELETE",
         });
         if (!response.ok) throw new Error(await readError(response));
-        setCollaborators((current) =>
-          current.filter((collaborator) => collaborator.id !== collaboratorId)
-        );
-      } catch (caught) {
-        setError(caught instanceof Error ? caught.message : GENERIC_ERROR);
-      } finally {
-        setIsBusy(false);
-      }
-    },
-    [base]
+        return true;
+      }),
+    [base, mutate]
   );
 
   return { collaborators, isOwner, isLoading, isBusy, error, invite, remove };

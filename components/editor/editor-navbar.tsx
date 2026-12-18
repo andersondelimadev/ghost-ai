@@ -66,7 +66,8 @@ export function EditorNavbar({
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-xl"
+              // The AI panel only exists from `md` up, so the toggle does too.
+              className="hidden rounded-xl md:inline-flex"
               onClick={onToggleAiSidebar}
               aria-label={
                 isAiSidebarOpen ? "Close AI sidebar" : "Open AI sidebar"
